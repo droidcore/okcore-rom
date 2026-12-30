@@ -3,27 +3,269 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OkCore</title>
+<title>OkCore: build Android for your phone</title>
+<meta name="description" content="OkCore is LineageOS with DroidCore built in, from Android 10 to 17. Make, build and host a ROM for your own phone with one script.">
+<meta property="og:title" content="OkCore">
+<meta property="og:description" content="LineageOS with DroidCore built in. Build it for your own phone.">
+<meta property="og:url" content="https://droidcore.github.io/okcore-rom/">
+<meta name="theme-color" content="#0d3b28">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark}
-body{font:1.05rem/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:3rem 1.25rem}
-h1{font-size:2.5rem;margin:0}
-a{color:LinkText}
+@font-face{font-family:Rubik;src:url(fonts/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--mint:#3ddc84;--deep:#0d3b28;--mid:#176c48;--ink:#0c2118;--paper:#f5faf7;--soft:#dff3e7;--pad:clamp(1.25rem,5vw,5.5rem);--mono:ui-monospace,"Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.55 Rubik,system-ui,sans-serif}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0}
+h1,h2{overflow-wrap:break-word}
+h2{font-size:clamp(2rem,4.4vw,4rem);font-weight:600;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+h2+p,.lead{font-size:clamp(1.125rem,1.4vw,1.35rem);max-width:40ch;margin-top:1.1rem}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.08em}
+a:hover{text-decoration-thickness:.16em}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:4px}
+code,pre{font-family:var(--mono);font-size:.92em}
+section{padding:clamp(4.5rem,9vw,9rem) var(--pad)}
+.skip{position:absolute;left:-99rem}.skip:focus{left:1rem;top:1rem;z-index:9;background:#fff;color:var(--ink);padding:.7rem 1rem}
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--mint);color:#06281a;font:600 1.125rem/1.2 Rubik,sans-serif;padding:1rem 1.6rem;text-decoration:none;cursor:pointer;transition:background .15s,transform .15s}
+.btn:hover{background:#6ceba5}.btn:active{transform:scale(.98)}
+.robot{display:block;width:100%;height:auto}
+
+.open{--join:68%;position:relative;isolation:isolate;overflow:hidden;min-height:min(100svh,62rem);padding:clamp(1.25rem,2.4vw,2.25rem) var(--pad) clamp(2.5rem,6vw,5rem);background:linear-gradient(90deg,var(--deep) var(--join),var(--mint) 0);color:#fff;display:grid;grid-template-rows:auto 1fr;align-items:center}
+.open nav{display:flex;flex-wrap:wrap;gap:.5rem 1.75rem;font-size:1.0625rem;max-width:calc(var(--join) - 8rem)}
+.open nav a{text-decoration:none;padding:.4rem 0}.open nav a:hover{text-decoration:underline}
+.open nav a:first-child{font-weight:700}
+.say{max-width:min(47vw,46rem);position:relative;z-index:1}
+h1{font-size:clamp(3rem,7vw,7.25rem);font-weight:700;line-height:.95;letter-spacing:-.035em;text-wrap:balance}
+.say p{font-size:clamp(1.15rem,1.5vw,1.45rem);line-height:1.45;max-width:33ch;margin:1.6rem 0 2rem}
+.bot{position:absolute;z-index:-1;width:min(46vw,88svh,50rem);left:var(--join);top:54%;transform:translate(-50%,-50%)}
+.bot svg{position:absolute;inset:0;transform:translateY(-50%)}
+.bot .a{color:var(--mint);--gear:var(--deep);--eye:var(--deep);clip-path:inset(-2% 50% -2% -2%)}
+.bot .b{color:var(--deep);--gear:var(--mint);--eye:var(--mint);clip-path:inset(-2% -2% -2% 50%)}
+
+.pick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3rem clamp(2rem,6vw,7rem);align-items:end}
+.pick fieldset{border:0;grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.5rem}
+.pick legend{padding:0 0 .9rem;font-weight:500}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick label span{display:flex;flex-direction:column;justify-content:space-between;min-height:7.5rem;padding:1rem;border-radius:1.1rem;background:var(--soft);font-weight:600;font-size:clamp(1.5rem,2.4vw,2.25rem);line-height:1;transition:background .15s}
+.pick label small{font-size:.95rem;font-weight:400;line-height:1.25}
+.pick label:hover span{background:#c5ebd4}
+.pick input:checked+span{background:var(--mid);color:#fff}
+.pick input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.big{font-weight:700;font-size:clamp(3rem,8vw,8rem);line-height:.95;letter-spacing:-.04em}
+.facts{display:grid;gap:.35rem;font-size:clamp(1.125rem,1.5vw,1.4rem)}
+
+.eds{background:var(--soft)}
+.scroll{overflow-x:auto;margin-top:3rem}
+table{border-collapse:collapse;width:100%;min-width:38rem;text-align:left}
+th,td{padding:1rem 1.25rem 1rem 0;vertical-align:top;border-top:1px solid #a9d5bb}
+thead td{border:0}
+thead th{border:0;font-size:clamp(1.5rem,2.6vw,2.4rem);font-weight:600;line-height:1.1}
+thead small{display:block;font-size:1rem;font-weight:400;margin-top:.4rem}
+tbody th{font-weight:500;width:25%}
+.no{color:#4a6356}
+
+.run{background:var(--deep);color:#fff;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:3rem clamp(2rem,5vw,6rem);align-items:center}
+pre{margin:0;overflow-x:auto;line-height:1.6}
+.run pre{font-size:clamp(.9rem,1.25vw,1.2rem);background:#072518;border-radius:1.25rem;padding:clamp(1.25rem,2.5vw,2.5rem)}
+.run b{color:var(--mint);font-weight:500}
+.run figcaption{margin-top:1rem;font-size:1rem;color:#c4e5d2}
+
+.start ol{list-style:none;margin-top:3.5rem;display:grid;gap:2.75rem;max-width:62rem}
+.start li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:.9rem 3rem;align-items:start}
+.start h3,.level h3{font-size:1.5rem;font-weight:600;line-height:1.2}
+.start li p{margin-top:.35rem;font-size:1.0625rem}
+.cmd{display:flex;align-items:flex-start;gap:.75rem;background:var(--soft);border-radius:1rem;padding:1rem 1rem 1rem 1.25rem}
+.cmd pre{flex:1;min-width:0;padding:.35rem 0}
+.copy{flex:none;border:0;border-radius:999px;background:var(--mid);color:#fff;font:500 1rem/1 Rubik,sans-serif;padding:.8rem 1.1rem;cursor:pointer}
+.copy:hover{background:var(--deep)}
+.start>p:last-child{margin-top:3rem}
+
+.recipe{background:var(--mint);color:#06281a}
+.recipe h2{max-width:15ch;font-size:clamp(2.5rem,7vw,7rem);font-weight:700;letter-spacing:-.035em}
+.recipe .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem clamp(2rem,6vw,7rem);margin-top:3.5rem;font-size:1.2rem}
+.recipe ul{list-style:none;display:grid;gap:.75rem;margin-top:1rem}
+
+.level{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3rem clamp(2rem,6vw,7rem);align-items:end}
+.level output{display:block}
+.level .box{background:var(--soft);border-radius:1.5rem;padding:clamp(1.5rem,3vw,3rem)}
+.level .name{font-size:clamp(2rem,4vw,3.75rem);font-weight:700;line-height:1.02;letter-spacing:-.025em;min-height:2.05em;display:flex;align-items:end}
+.level input{width:100%;height:2.75rem;accent-color:var(--mid);cursor:pointer;margin:1.25rem 0 .25rem}
+.level label{font-weight:500}
+
+.dev{background:var(--mid);color:#fff}
+.dev ul{list-style:none;margin-top:2.5rem;font-size:clamp(1.25rem,2vw,1.8rem);display:grid;gap:.75rem}
+.dev p a{font-weight:500}
+
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem clamp(2rem,6vw,7rem)}
+.now h2{grid-column:1/-1;max-width:18ch}
+.now h3{font-size:1.5rem;font-weight:600}
+.now ul{padding-left:1.2rem;margin-top:.9rem;display:grid;gap:.55rem}
+.now li::marker{color:var(--mid)}
+
+footer{background:var(--deep);color:#fff;padding:clamp(3rem,6vw,5rem) var(--pad);display:grid;gap:2rem}
+footer nav{display:flex;flex-wrap:wrap;gap:.75rem 2rem;font-size:1.2rem}
+footer p{max-width:72ch;font-size:1rem;color:#c4e5d2}
+
+@media (max-width:820px){
+ .open{background:var(--deep);min-height:100svh;padding-bottom:0;grid-template-rows:auto auto 1fr;align-items:start}
+ .open nav{max-width:none;gap:.25rem 1rem;font-size:1rem}
+ .say{max-width:none;margin-top:2.25rem}
+ h1{font-size:clamp(2.75rem,13.5vw,5.5rem)}
+ .say p{margin:1.1rem 0 1.4rem}
+ .bot{position:relative;left:auto;top:auto;transform:none;width:auto;height:100%;min-height:21rem;margin:1rem calc(-1*var(--pad)) 0;background:linear-gradient(var(--deep) 50%,var(--mint) 0)}
+ .bot svg{width:18rem;height:18rem;inset:0;margin:auto;transform:none}
+ .bot .a{clip-path:inset(-2% -2% 50% -2%)}.bot .b{clip-path:inset(50% -2% -2% -2%)}
+ .pick,.run,.start li,.level,.now,.recipe .two{grid-template-columns:minmax(0,1fr)}
+ .pick fieldset{grid-template-columns:repeat(auto-fill,minmax(min(100%,5rem),1fr))}
+ .pick label span{min-height:6rem;padding:.8rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-<h1>OkCore</h1>
-<p>LineageOS with DroidCore built in, made by the people who maintain each phone.</p>
-<h2>Devices</h2>
-<ul id="devices"><li>No ROMs have been published yet.</li></ul>
-<p><a href="https://github.com/droidcore/okcore-rom">Source and guides on GitHub</a></p>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="r" viewBox="0 0 128 128"><g fill="currentColor" stroke-linecap="round"><path stroke="currentColor" stroke-width="4.2" d="M43 25 35 12M85 25 93 12"/><path d="M32 46A32 30 0 0 1 96 46Z"/><rect x="32" y="50" width="64" height="51" rx="8"/><rect x="15" y="50" width="13" height="39" rx="6.5"/><rect x="100" y="50" width="13" height="39" rx="6.5"/><rect x="42" y="93" width="13" height="25" rx="6.5"/><rect x="73" y="93" width="13" height="25" rx="6.5"/></g><g style="fill:var(--eye)"><circle cx="48.5" cy="34" r="3"/><circle cx="79.5" cy="34" r="3"/></g><path style="fill:var(--gear)" fill-rule="evenodd" d="M59.03 64.99L61.16 64.31 60.29 60.41 67.71 60.41 66.84 64.31 68.97 64.99 70.97 66.02 73.11 62.65 78.35 67.89 74.98 70.03 76.01 72.03 76.69 74.16 80.59 73.29 80.59 80.71 76.69 79.84 76.01 81.97 74.98 83.97 78.35 86.11 73.11 91.35 70.97 87.98 68.97 89.01 66.84 89.69 67.71 93.59 60.29 93.59 61.16 89.69 59.03 89.01 57.03 87.98 54.89 91.35 49.65 86.11 53.02 83.97 51.99 81.97 51.31 79.84 47.41 80.71 47.41 73.29 51.31 74.16 51.99 72.03 53.02 70.03 49.65 67.89 54.89 62.65 57.03 66.02ZM64 70A7 7 0 1 0 64 84 7 7 0 1 0 64 70Z"/></symbol></svg>
+
+<header class="open">
+  <nav aria-label="Main"><a href="./" rel="home">OkCore</a><a href="#versions">Versions</a><a href="#start">Build</a><a href="https://github.com/droidcore/okcore-rom/wiki">Guides</a><a href="https://github.com/droidcore/okcore-rom">GitHub</a></nav>
+  <div class="say">
+    <h1>Build Android for your phone</h1>
+    <p>OkCore is LineageOS with DroidCore built in. It’s early: the build tool is here, but there are no ROMs to download yet.</p>
+    <a class="btn" href="#start">Start a build</a>
+  </div>
+  <div class="bot" aria-hidden="true"><svg class="robot a" viewBox="0 0 128 128"><use href="#r"/></svg><svg class="robot b" viewBox="0 0 128 128"><use href="#r"/></svg></div>
+</header>
+
+<main id="main">
+<section class="pick" id="versions">
+  <div><h2>Eight versions, back to Android 10</h2></div>
+  <p class="lead">Older phones often stop at an older Android. Choose the newest version your phone’s LineageOS sources support.</p>
+  <fieldset><legend>Android version</legend>
+    <label><input type="radio" name="v" value="1"><span>10<small>OKC-1</small></span></label>
+    <label><input type="radio" name="v" value="2"><span>11<small>OKC-2</small></span></label>
+    <label><input type="radio" name="v" value="3"><span>12L<small>OKC-3</small></span></label>
+    <label><input type="radio" name="v" value="4"><span>13<small>OKC-4</small></span></label>
+    <label><input type="radio" name="v" value="5" checked><span>14<small>OKC-5</small></span></label>
+    <label><input type="radio" name="v" value="6"><span>15<small>OKC-6</small></span></label>
+    <label><input type="radio" name="v" value="7"><span>16<small>OKC-7</small></span></label>
+    <label><input type="radio" name="v" value="limitless8"><span>17<small>Limitless</small></span></label>
+  </fieldset>
+  <p class="big" id="vname" aria-live="polite">OKC-5</p>
+  <div class="facts"><p id="vbase">Android 14, based on LineageOS 21</p><p id="ved">Standard and embedded editions</p><p><a id="vlink" href="https://github.com/droidcore/okcore-rom/tree/5">See the recipe on GitHub</a></p></div>
+</section>
+
+<section class="eds" id="editions">
+  <h2>Three editions</h2>
+  <p>They differ in which apps come with the system, and who builds it.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Edition comparison">
+  <table>
+    <thead><tr><td></td><th scope="col">Embedded<small>EMB</small></th><th scope="col">Standard<small>STND</small></th><th scope="col">Max<small>MX</small></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">F-Droid</th><td class="no">Only if you add it</td><td>Included</td><td>Included</td></tr>
+      <tr><th scope="row">DroidCore Services</th><td class="no">Only if you add it</td><td>Included</td><td>Included</td></tr>
+      <tr><th scope="row">DroidCore Messages and Video</th><td class="no">Only if you add them</td><td class="no">Not included</td><td>Included</td></tr>
+      <tr><th scope="row">Versions</th><td>All eight</td><td>All eight</td><td>Limitless only</td></tr>
+      <tr><th scope="row">Who builds it</th><td>The organization that uses it</td><td>The phone’s maintainer</td><td>The phone’s maintainer</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="run">
+  <div><h2>One command sets up your phone’s repository</h2><p>It copies all eight versions, takes out the emulator parts and sets your phone’s name. Then it shows you the plan and waits for your answer.</p></div>
+  <figure><pre tabindex="0" aria-label="Example output"><b>$ ./rom-build.sh create onclite</b>
+Preparing 1
+Preparing 2
+Preparing 3
+Preparing 4
+Preparing 5
+Preparing 6
+Preparing 7
+Preparing limitless8
+
+Account:     droidcore
+Repository:  droidcore/okcore-rom-onclite (public)
+Branches:    main 1 2 3 4 5 6 7 limitless8
+<b>Create it? [y/N]</b></pre><figcaption>Real output for a Xiaomi Redmi 7, shortened by one line.</figcaption></figure>
+</section>
+
+<section class="start" id="start">
+  <h2>Start a build</h2>
+  <p>You need Linux or WSL, a GitHub account and a phone with an unlocked bootloader.</p>
+  <ol>
+    <li><div><h3>Get the tool</h3><p>It checks your computer and tells you what’s missing.</p></div><div class="cmd"><pre tabindex="0">curl -fLO https://raw.githubusercontent.com/droidcore/okcore-rom/rombuild/rom-build.sh
+chmod +x rom-build.sh
+./rom-build.sh setup</pre><button class="copy" type="button">Copy</button></div></li>
+    <li><div><h3>Make your repository</h3><p>Replace <code>onclite</code> with your phone’s codename.</p></div><div class="cmd"><pre tabindex="0">./rom-build.sh create onclite
+cd okcore-rom-onclite
+git switch 5</pre><button class="copy" type="button">Copy</button></div></li>
+    <li><div><h3>Compile</h3><p>This downloads the Android source. It needs hundreds of GB of disk space and can take many hours.</p></div><div class="cmd"><pre tabindex="0">../rom-build.sh build</pre><button class="copy" type="button">Copy</button></div></li>
+    <li><div><h3>Sign, test, publish</h3><p>Back up your phone and try the ROM on it before you publish.</p></div><div class="cmd"><pre tabindex="0">../rom-build.sh keys
+../rom-build.sh sign
+../rom-build.sh publish</pre><button class="copy" type="button">Copy</button></div></li>
+  </ol>
+  <p><a href="https://github.com/droidcore/okcore-rom/wiki/Your-first-device">Read the full guide</a> before your first build. It covers vendor files, which most phones need.</p>
+</section>
+
+<section class="recipe">
+  <h2>A small recipe for a huge system</h2>
+  <div class="two">
+    <div><p>The Android source is far too big for one GitHub repository. Each OkCore branch only says what to download and what to change.</p></div>
+    <div><h3>In each branch</h3><ul><li>Your ROM’s settings</li><li>Where to get the phone’s sources</li><li>The apps to include, each with a checksum</li><li>Small patches to LineageOS</li></ul></div>
+  </div>
+</section>
+
+<section class="level" id="support">
+  <div><h2>How well is a phone supported?</h2><p>It depends on how many of the eight versions have a published Standard build. The top two levels only count versions published within 21 days of OkCore opening them.</p></div>
+  <div class="box">
+    <output class="name" id="lname" for="n">Stable</output>
+    <input type="range" id="n" min="0" max="8" value="5" aria-describedby="lcount">
+    <label for="n" id="lcount">5 of 8 versions published</label>
+  </div>
+</section>
+
+<section class="dev" id="devices">
+  <h2>Phones</h2>
+  <ul id="devices-list"><li>No ROMs have been published yet. The first phone we’re planning is the Xiaomi Redmi 7.</li></ul>
+  <p class="lead">Every phone is looked after by a volunteer who builds and hosts its ROMs. <a href="https://github.com/droidcore/okcore-rom/blob/main/MAINTAINING.md">Become a maintainer</a></p>
+</section>
+
+<section class="now">
+  <h2>What works today</h2>
+  <div><h3>Ready to try</h3><ul><li>Recipes for all eight versions</li><li>Making and updating a phone’s repository</li><li>App downloads with checksum checks</li><li>Refusing to publish ROMs signed with Android’s public test key</li></ul></div>
+  <div><h3>Not there yet</h3><ul><li>A finished, tested ROM: nobody has completed a real build so far</li><li>Complete signing for OKC-3 and newer</li><li>GitLab, and hosting outside GitHub</li><li>Building on another computer</li></ul></div>
+</section>
+</main>
+
+<footer>
+  <nav aria-label="More"><a href="https://github.com/droidcore/okcore-rom">Source code</a><a href="https://github.com/droidcore/okcore-rom/wiki">Guides</a><a href="https://github.com/droidcore/okcore-rom/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/droidcore/okcore-rom/issues">Report a problem</a><a href="https://github.com/droidcore">DroidCore</a></nav>
+  <p>OkCore is an independent project, not affiliated with LineageOS, Google or F-Droid. Its files are under the Apache License 2.0. Android is a trademark of Google LLC.</p>
+  <p>The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons 3.0 Attribution License</a>. The typeface is Rubik, under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+</footer>
 <script>
+const $=id=>document.getElementById(id);
+const V={1:['10','17.1'],2:['11','18.1'],3:['12L','19.1'],4:['13','20'],5:['14','21'],6:['15','22.2'],7:['16','23.2'],limitless8:['17','24.0']};
+function version(){
+  const v=document.querySelector('[name=v]:checked').value,max=v==='limitless8';
+  $('vname').textContent=max?'Limitless':'OKC-'+v;
+  $('vbase').textContent=`Android ${V[v][0]}, based on LineageOS ${V[v][1]}`;
+  $('ved').textContent=max?'Standard, max and embedded editions':'Standard and embedded editions';
+  $('vlink').href='https://github.com/droidcore/okcore-rom/tree/'+v;
+}
+document.querySelectorAll('[name=v]').forEach(i=>i.addEventListener('change',version));version();
+const L=['Unsupported','Newborn','Early progress','Early progress','Early progress','Stable','Supported','Supported and Mainstream','Supported and Mainstream'];
+function level(){const n=+$('n').value;$('lname').textContent=L[n];$('lcount').textContent=`${n} of 8 versions published`;$('n').setAttribute('aria-valuetext',`${n} of 8, ${L[n]}`);}
+$('n').addEventListener('input',level);level();
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const pre=b.previousElementSibling;
+  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied';}
+  catch{getSelection().selectAllChildren(pre);b.textContent='Selected';}
+  setTimeout(()=>b.textContent='Copy',1800);
+}));
 fetch('devices.json').then(r=>r.json()).then(({devices})=>{
   if(!devices.length)return;
-  document.getElementById('devices').replaceChildren(...devices.map(d=>{
-    const li=document.createElement('li'),a=document.createElement('a');
-    a.href='https://github.com/'+d.repository;a.textContent=d.name+' ('+d.codename+')';li.append(a);return li;
-  }));
+  $('devices-list').replaceChildren(...devices.map(d=>{const li=document.createElement('li'),a=document.createElement('a');a.href='https://github.com/'+d.repository;a.textContent=`${d.name} (${d.codename})`;li.append(a);return li;}));
 }).catch(()=>{});
 </script>
 </body>
