@@ -15,7 +15,7 @@ OkCore (OKC) is LineageOS with [DroidCore](https://github.com/droidcore/droidcor
 | [`5`](../../tree/5) | OKC-5 | 21 | 14 |
 | [`6`](../../tree/6) | OKC-6 | 22.2 | 15 |
 | [`7`](../../tree/7) | OKC-7 | 23.2 | 16 |
-| [`limitless8`](../../tree/limitless8) | OKC Limitless | 24.0 | 17 |
+| [`limitless8`](../../tree/limitless8) | OKC Limitless (OKC-8) | 24.0 | 17 |
 
 ## Editions
 
