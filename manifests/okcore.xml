@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Extra sources every OKC Limitless build needs, on top of LineageOS lineage-24.0. -->
+<manifest>
+  <!-- okcore-emulator begin -->
+  <!-- LineageOS already includes the emulator drivers (device/generic/goldfish). Extra ones go here. -->
+  <!-- okcore-emulator end -->
+</manifest>
