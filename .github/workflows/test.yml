@@ -1,0 +1,14 @@
+name: Test
+on:
+  push: { branches: [rombuild] }
+  pull_request: { branches: [rombuild] }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - run: shellcheck rom-build.sh
+      - run: tests/test.sh .
