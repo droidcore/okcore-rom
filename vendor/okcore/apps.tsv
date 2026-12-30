@@ -1,0 +1,7 @@
+# editions	abi	module	type	url	sha256
+STND,MX	any	DroidCoreServices	bundle	https://github.com/droidcore/droidcore-services/releases/download/v0.3.0/DroidCore-Lineage17.1-24-generic-v0.3.0-rom-builders-only.zip	cf89e51661e2534457dd11afd1447e8738ea87de0b1eb03aa47247daa7e50331
+STND,MX	any	OkCoreFDroid	apk	https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk	dac55a0d17b1edf7e7286b48cfbd70c7c52fbb32a00af062c68830a437c47959
+MX	arm64-v8a	DroidCoreMessages	apk	https://github.com/droidcore/messagecore/releases/download/v0.2.0/DroidCoreMessages-v0.2.0-arm64-v8a.apk	801eb173268598c8e826275e96d80362e4c63860a90258dcea8490e5e355e4b4
+MX	x86_64	DroidCoreMessages	apk	https://github.com/droidcore/messagecore/releases/download/v0.2.0/DroidCoreMessages-v0.2.0-x86_64.apk	57295b5d9423ceee6772c1040f8ee0eb1e9bf322631644ce9462c8f3a12f1c7a
+MX	arm64-v8a	DroidCoreVideo	apk	https://github.com/droidcore/corevid/releases/download/v0.1.0/DroidCoreVideo-v0.1.0-arm64-v8a.apk	0eb07500c62f4572078e005d469a713e89c141402abb569a31aada2acf38993f
+MX	x86_64	DroidCoreVideo	apk	https://github.com/droidcore/corevid/releases/download/v0.1.0/DroidCoreVideo-v0.1.0-x86_64.apk	2cee14cfd6448c53d8b15bb775a4a43c9f2b670c9a32da319d79fb7e5385272d
