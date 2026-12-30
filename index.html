@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OkCore</title>
+<style>
+:root{color-scheme:light dark}
+body{font:1.05rem/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:3rem 1.25rem}
+h1{font-size:2.5rem;margin:0}
+a{color:LinkText}
+</style>
+</head>
+<body>
+<h1>OkCore</h1>
+<p>LineageOS with DroidCore built in, made by the people who maintain each phone.</p>
+<h2>Devices</h2>
+<ul id="devices"><li>No ROMs have been published yet.</li></ul>
+<p><a href="https://github.com/droidcore/okcore-rom">Source and guides on GitHub</a></p>
+<script>
+fetch('devices.json').then(r=>r.json()).then(({devices})=>{
+  if(!devices.length)return;
+  document.getElementById('devices').replaceChildren(...devices.map(d=>{
+    const li=document.createElement('li'),a=document.createElement('a');
+    a.href='https://github.com/'+d.repository;a.textContent=d.name+' ('+d.codename+')';li.append(a);return li;
+  }));
+}).catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+name: Device request
+description: List a device you maintain
+title: "Device: "
+body:
+  - type: input
+    id: name
+    attributes: { label: Phone name and codename, placeholder: "Xiaomi Redmi 7 (onclite)" }
+    validations: { required: true }
+  - type: input
+    id: repository
+    attributes: { label: Repository, placeholder: "user/okcore-rom-onclite" }
+    validations: { required: true }
+  - type: textarea
+    id: works
+    attributes: { label: "What works and what doesn't, per version" }
+    validations: { required: true }
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - { label: I started every published ROM on a real phone, required: true }
+        - { label: The ROMs are signed with my own keys, required: true }
