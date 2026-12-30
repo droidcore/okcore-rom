@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Device, kernel and vendor sources. Add one with: rom-build.sh config source PATH GITHUB_REPOSITORY BRANCH -->
+<manifest>
+</manifest>
